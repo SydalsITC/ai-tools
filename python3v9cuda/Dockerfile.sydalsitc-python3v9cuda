@@ -1,0 +1,42 @@
+
+##
+## Dockerfile for sydalsitc/python3v9cuda
+##
+
+#-- part 1, Ubuntu ----
+FROM ubuntu:24.04 as basicImage
+
+# Set maintainer label
+LABEL maintainer="Sydals IT Consulting <sydals.tic@gmail.com>"
+LABEL version="1.0 (2025-08-14)"
+
+# Update the package lists and install necessary packages
+RUN apt-get    update  \
+ && apt-get -y upgrade \
+ && apt-get clean
+
+#==== part 2, Python ====
+FROM basicImage
+
+#-- add python repository for v3.9
+RUN apt-get -y install software-properties-common \
+ && add-apt-repository -y ppa:deadsnakes/ppa
+
+#-- install python v3.9
+# tzdata asks intzeractive for timezone; solution:
+# https://serverfault.com/questions/949991/how-to-install-tzdata-on-a-ubuntu-docker-image
+RUN DEBIAN_FRONTEND=noninteractive TZ=Europe/Berlin apt-get -y install python3.9  && python3 --version
+
+#-- install pip v3.9
+RUN apt-get -y install python3.9-distutils \
+ && wget https://bootstrap.pypa.io/get-pip.py \
+ && python3.9 get-pip.py \
+ && pip3 --version
+
+#-- upgrade pip
+RUN python3.9 -m pip install --upgrade pip
+
+#==== end note ====
+# no CMD or ENTRYPOINT because this image is just a base image
+# for other AI/datascience images to be built
+
